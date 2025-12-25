@@ -1,0 +1,156 @@
+-- RASTREADOR DE USUARIO DEMO (GUI + SONIDOS + ANIMACIONES)
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local jugador = Players.LocalPlayer
+
+-- Asset de sonido (temporal, cámbialo por tu ID real)
+local clickSoundId = "rbxassetid://1234567890"
+
+-- Crear sonido
+local function makeSound(parent)
+	local s = Instance.new("Sound", parent)
+	s.SoundId = clickSoundId
+	s.Volume = 0.7
+	return s
+end
+
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.Name = "RastreadorUsuarioDemo"
+gui.ResetOnSpawn = false
+gui.Parent = jugador:WaitForChild("PlayerGui")
+
+-- Botón abrir
+local botonAbrir = Instance.new("TextButton", gui)
+botonAbrir.Size = UDim2.new(0, 130, 0, 35)
+botonAbrir.Position = UDim2.new(0, 10, 0.5, 0)
+botonAbrir.Text = "ABRIR MENÚ"
+botonAbrir.BackgroundColor3 = Color3.fromRGB(200,0,0)
+botonAbrir.TextColor3 = Color3.new(1,1,1)
+botonAbrir.Font = Enum.Font.SourceSansBold
+botonAbrir.TextSize = 16
+local soundAbrir = makeSound(botonAbrir)
+
+-- Marco
+local marco = Instance.new("Frame", gui)
+marco.Size = UDim2.new(0,340,0,280)
+marco.Position = UDim2.new(0.35,0,0.3,0)
+marco.BackgroundColor3 = Color3.fromRGB(220,0,0)
+marco.Active = true
+marco.Draggable = true
+marco.Visible = true
+
+-- Título
+local titulo = Instance.new("TextLabel", marco)
+titulo.Size = UDim2.new(1, -70, 0, 40)
+titulo.BackgroundTransparency = 1
+titulo.Text = "RASTREADOR DE USUARIO"
+titulo.Font = Enum.Font.SourceSansBold
+titulo.TextSize = 20
+titulo.TextColor3 = Color3.fromRGB(255,0,255)
+
+-- Botón minimizar
+local minimizar = Instance.new("TextButton", marco)
+minimizar.Size = UDim2.new(0,30,0,30)
+minimizar.Position = UDim2.new(1,-65,0,5)
+minimizar.Text = "-"
+minimizar.Font = Enum.Font.SourceSansBold
+minimizar.TextSize = 22
+minimizar.BackgroundColor3 = Color3.fromRGB(150,0,0)
+minimizar.TextColor3 = Color3.new(1,1,1)
+local soundMin = makeSound(minimizar)
+
+-- Botón cerrar
+local cerrar = Instance.new("TextButton", marco)
+cerrar.Size = UDim2.new(0,30,0,30)
+cerrar.Position = UDim2.new(1,-35,0,5)
+cerrar.Text = "X"
+cerrar.Font = Enum.Font.SourceSansBold
+cerrar.TextSize = 20
+cerrar.BackgroundColor3 = Color3.fromRGB(120,0,0)
+cerrar.TextColor3 = Color3.new(1,1,1)
+local soundCerrar = makeSound(cerrar)
+
+-- Caja usuario
+local cajaUsuario = Instance.new("TextBox", marco)
+cajaUsuario.Position = UDim2.new(0.1,0,0.25,0)
+cajaUsuario.Size = UDim2.new(0.8,0,0,30)
+cajaUsuario.PlaceholderText = "Nombre del usuario"
+cajaUsuario.Font = Enum.Font.SourceSans
+cajaUsuario.TextSize = 16
+
+-- Info
+local info = Instance.new("TextLabel", marco)
+info.Position = UDim2.new(0.1,0,0.40,0)
+info.Size = UDim2.new(0.8,0,0.30,0)
+info.BackgroundTransparency = 1
+info.TextWrapped = true
+info.TextYAlignment = Enum.TextYAlignment.Top
+info.Font = Enum.Font.SourceSans
+info.TextSize = 14
+info.TextColor3 = Color3.new(1,1,1)
+info.Text = "Introduce un usuario"
+
+-- Botón servidor (DEMO)
+local botonServidor = Instance.new("TextButton", marco)
+botonServidor.Position = UDim2.new(0.2,0,0.75,0)
+botonServidor.Size = UDim2.new(0.6,0,0,30)
+botonServidor.Text = "IR AL SERVIDOR"
+botonServidor.Font = Enum.Font.SourceSansBold
+botonServidor.TextSize = 16
+botonServidor.BackgroundColor3 = Color3.fromRGB(140,0,0)
+botonServidor.TextColor3 = Color3.new(1,1,1)
+local soundServer = makeSound(botonServidor)
+
+-- Funciones DEMO
+cajaUsuario.FocusLost:Connect(function(enter)
+	if enter and cajaUsuario.Text ~= "" then
+		info.Text =
+			"Usuario: "..cajaUsuario.Text..
+			"\nContraseña: ************"..
+			"\nRobux: "..math.random(100,50000)..
+			"\n\n⚠️ Datos de demostración"
+	end
+end)
+
+botonServidor.MouseButton1Click:Connect(function()
+	soundServer:Play()
+	TweenService:Create(info,TweenInfo.new(0.5),{TextTransparency = 0.5}):Play()
+	info.Text = "🔍 Buscando servidor..."
+	task.wait(1.5)
+	info.Text = "🔄 Conectando..."
+	task.wait(1.5)
+	info.Text = "❌ Función DEMO (no real)"
+	TweenService:Create(info,TweenInfo.new(0.5),{TextTransparency = 0}):Play()
+end)
+
+-- Animaciones y sonidos de botones
+for _, btn in pairs({botonAbrir,minimizar,cerrar}) do
+	btn.MouseButton1Click:Connect(function()
+		makeSound(btn):Play()
+		TweenService:Create(btn, TweenInfo.new(0.15,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Size = UDim2.new(btn.Size.X.Scale, btn.Size.X.Offset+5, btn.Size.Y.Scale, btn.Size.Y.Offset+5)}):Play()
+		task.wait(0.1)
+		TweenService:Create(btn, TweenInfo.new(0.15,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Size = UDim2.new(btn.Size.X.Scale, btn.Size.X.Offset-5, btn.Size.Y.Scale, btn.Size.Y.Offset-5)}):Play()
+	end)
+end
+
+-- Minimizar
+local minimizado = false
+minimizar.MouseButton1Click:Connect(function()
+	minimizado = not minimizado
+	local goalSize = minimizado and UDim2.new(0,340,0,40) or UDim2.new(0,340,0,280)
+	TweenService:Create(marco, TweenInfo.new(0.4,Enum.EasingStyle.Quart, Enum.EasingDirection.Out),{Size = goalSize}):Play()
+	minimizar.Text = minimizado and "+" or "-"
+end)
+
+-- Cerrar y abrir
+cerrar.MouseButton1Click:Connect(function()
+	marco.Visible = false
+	botonAbrir.Visible = true
+end)
+botonAbrir.MouseButton1Click:Connect(function()
+	marco.Visible = true
+	botonAbrir.Visible = false
+	makeSound(botonAbrir):Play()
+end)
